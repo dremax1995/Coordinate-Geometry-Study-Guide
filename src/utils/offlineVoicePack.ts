@@ -1,5 +1,6 @@
 import { hashSpeechKey } from './speechText';
 import type { VoiceGender } from './audioEngine';
+import { VOICE_PACK_MANIFEST } from '../data/voicePackManifest';
 
 export const OFFLINE_VOICE_CACHE = 'csec-offline-voices-v1';
 export const OFFLINE_VOICE_PROMPT_DISMISSED_KEY = 'csec_offline_voice_prompt_dismissed_v1';
@@ -8,11 +9,13 @@ export const BASE_APP_BYTES = 2_750_000;
 export interface VoicePackClip {
   id: string;
   url: string;
+  offset: number;
   bytes: number;
 }
 
 export interface VoicePackGenderInfo {
   voiceName: string;
+  bundleUrl: string;
   totalBytes: number;
   clips: VoicePackClip[];
 }
@@ -85,45 +88,8 @@ export function buildVoiceClipUrl(
   return resolveAppAssetPath(`/voices/${gender}/${id}.mp3`, overrideBase);
 }
 
-export async function loadVoiceManifest(): Promise<VoicePackManifest | null> {
-  if (typeof window === 'undefined') return null;
-  const manifestUrl = resolveAppAssetPath('/voices/manifest.json');
-
-  if (typeof navigator !== 'undefined' && navigator.onLine) {
-    try {
-      const res = await fetch(manifestUrl, { cache: 'no-cache' });
-      if (res.ok) {
-        const ct = (res.headers.get('content-type') || '').toLowerCase();
-        if (!ct || ct.includes('json')) {
-          const cloned = res.clone();
-          const data = (await res.json()) as VoicePackManifest;
-          if ('caches' in window) {
-            caches
-              .open(OFFLINE_VOICE_CACHE)
-              .then((c) => c.put(manifestUrl, cloned))
-              .catch(() => {});
-          }
-          return data;
-        }
-      }
-    } catch {
-      // Fall back to cached manifest if network failed
-    }
-  }
-
-  if ('caches' in window) {
-    try {
-      const cache = await caches.open(OFFLINE_VOICE_CACHE);
-      const hit = await cache.match(manifestUrl);
-      if (hit && hit.ok) {
-        return (await hit.json()) as VoicePackManifest;
-      }
-    } catch {
-      // Ignore cache read error
-    }
-  }
-
-  return null;
+export async function loadVoiceManifest(): Promise<VoicePackManifest> {
+  return VOICE_PACK_MANIFEST;
 }
 
 export async function getDownloadedVoiceState(
@@ -215,22 +181,90 @@ export async function fetchStaticVoiceBlobUrl(
   signal?: AbortSignal
 ): Promise<string | null> {
   if (typeof window === 'undefined') return null;
+  const id = hashSpeechKey(cleanText);
+  const voiceInfo = VOICE_PACK_MANIFEST.voices[gender];
+  const clip = voiceInfo.clips.find((c) => c.id === id);
+  if (!clip) return null;
+
   try {
-    const url = buildVoiceClipUrl(gender, cleanText);
-    const res = await fetch(url, { signal });
+    const bundleUrl = resolveAppAssetPath(voiceInfo.bundleUrl);
+    const endByte = clip.offset + clip.bytes - 1;
+    const res = await fetch(bundleUrl, {
+      headers: { Range: `bytes=${clip.offset}-${endByte}` },
+      signal,
+    });
     if (!res.ok) return null;
+
     const ct = (res.headers.get('content-type') || '').toLowerCase();
-    // Guard against static SPA fallbacks returning 200 text/html for missing paths
-    if (ct && !ct.startsWith('audio/') && !ct.includes('octet-stream')) {
+    if (ct.includes('text/html')) {
       return null;
     }
-    const blob = await res.blob();
+
+    const buf = await res.arrayBuffer();
+    let slice: ArrayBuffer;
+    if (res.status === 206 || buf.byteLength === clip.bytes) {
+      slice = buf;
+    } else if (buf.byteLength >= clip.offset + clip.bytes) {
+      slice = buf.slice(clip.offset, clip.offset + clip.bytes);
+    } else {
+      return null;
+    }
+
+    const blob = new Blob([slice], { type: 'audio/mpeg' });
     if (blob.size < 64) return null;
     return URL.createObjectURL(blob);
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err;
     return null;
   }
+}
+
+async function fetchBundleWithProgress(
+  url: string,
+  expectedBytes: number,
+  onChunk: (loadedBytes: number) => void,
+  signal?: AbortSignal
+): Promise<Uint8Array> {
+  const res = await fetch(url, { signal });
+  if (!res.ok) {
+    throw new Error(`Could not download voice pack (${res.status}).`);
+  }
+  const ct = (res.headers.get('content-type') || '').toLowerCase();
+  if (ct.includes('text/html')) {
+    throw new Error('Voice pack audio bundle was not found on the server.');
+  }
+
+  if (!res.body) {
+    const ab = await res.arrayBuffer();
+    onChunk(ab.byteLength);
+    return new Uint8Array(ab);
+  }
+
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let received = 0;
+
+  while (true) {
+    if (signal?.aborted) {
+      await reader.cancel().catch(() => {});
+      throw new DOMException('Download cancelled', 'AbortError');
+    }
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value && value.byteLength > 0) {
+      chunks.push(value);
+      received += value.byteLength;
+      onChunk(Math.min(expectedBytes, received));
+    }
+  }
+
+  const combined = new Uint8Array(received);
+  let pos = 0;
+  for (const c of chunks) {
+    combined.set(c, pos);
+    pos += c.byteLength;
+  }
+  return combined;
 }
 
 export async function downloadOfflineVoices(
@@ -247,59 +281,72 @@ export async function downloadOfflineVoices(
   }
 
   const cache = await caches.open(OFFLINE_VOICE_CACHE);
-  const manifestUrl = resolveAppAssetPath('/voices/manifest.json');
-  // Ensure manifest itself is stored in offline cache
-  try {
-    const mRes = await fetch(manifestUrl, { cache: 'no-cache', signal });
-    if (mRes.ok) await cache.put(manifestUrl, mRes);
-  } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') throw err;
-  }
+  const totalClips = genders.reduce((acc, g) => acc + manifest.voices[g].clips.length, 0);
+  const totalBytes = genders.reduce((acc, g) => acc + manifest.voices[g].totalBytes, 0);
 
-  const clips: VoicePackClip[] = [];
-  let totalBytes = 0;
-  for (const g of genders) {
-    for (const c of manifest.voices[g].clips) {
-      clips.push(c);
-      totalBytes += c.bytes;
+  let baseBytesLoaded = 0;
+  let completedClips = 0;
+
+  onProgress?.({ completed: 0, total: totalClips, bytesDownloaded: 0, totalBytes });
+
+  for (const gender of genders) {
+    if (signal?.aborted) {
+      throw new DOMException('Download cancelled', 'AbortError');
     }
-  }
+    const genderInfo = manifest.voices[gender];
+    const bundleUrl = resolveAppAssetPath(genderInfo.bundleUrl);
 
-  let completed = 0;
-  let bytesDownloaded = 0;
-  let cursor = 0;
-  const CONCURRENCY = 4;
+    const bundleBytes = await fetchBundleWithProgress(
+      bundleUrl,
+      genderInfo.totalBytes,
+      (loaded) => {
+        const bytesSoFar = Math.min(totalBytes, baseBytesLoaded + loaded);
+        const estimatedClips = Math.min(
+          completedClips + Math.max(0, genderInfo.clips.length - 1),
+          completedClips +
+            Math.floor((loaded / Math.max(1, genderInfo.totalBytes)) * genderInfo.clips.length)
+        );
+        onProgress?.({
+          completed: estimatedClips,
+          total: totalClips,
+          bytesDownloaded: bytesSoFar,
+          totalBytes,
+        });
+      },
+      signal
+    );
 
-  onProgress?.({ completed: 0, total: clips.length, bytesDownloaded: 0, totalBytes });
+    if (bundleBytes.byteLength < genderInfo.totalBytes) {
+      throw new Error('Downloaded voice pack was incomplete. Please try again.');
+    }
 
-  async function worker() {
-    while (cursor < clips.length) {
+    for (const clip of genderInfo.clips) {
       if (signal?.aborted) {
         throw new DOMException('Download cancelled', 'AbortError');
       }
-      const idx = cursor++;
-      const clip = clips[idx];
       const clipUrl = resolveAppAssetPath(clip.url);
-      const existing = await cache.match(clipUrl);
-      if (!existing) {
-        const res = await fetch(clipUrl, { signal });
-        if (!res.ok) {
-          throw new Error(`Could not download voice clip (${res.status}).`);
-        }
-        await cache.put(clipUrl, res);
-      }
-      completed += 1;
-      bytesDownloaded += clip.bytes;
-      onProgress?.({
-        completed,
-        total: clips.length,
-        bytesDownloaded,
-        totalBytes,
-      });
+      const slice = bundleBytes.slice(clip.offset, clip.offset + clip.bytes);
+      await cache.put(
+        clipUrl,
+        new Response(slice, {
+          status: 200,
+          headers: {
+            'Content-Type': 'audio/mpeg',
+            'Content-Length': String(clip.bytes),
+          },
+        })
+      );
     }
-  }
 
-  await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+    baseBytesLoaded += genderInfo.totalBytes;
+    completedClips += genderInfo.clips.length;
+    onProgress?.({
+      completed: completedClips,
+      total: totalClips,
+      bytesDownloaded: baseBytesLoaded,
+      totalBytes,
+    });
+  }
 }
 
 export async function clearOfflineVoices(genders?: VoiceGender[]): Promise<void> {

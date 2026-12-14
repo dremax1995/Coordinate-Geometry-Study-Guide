@@ -12,6 +12,8 @@ import {
 } from '../utils/offlineVoicePack';
 import { useOnlineStatus } from './usePWAInstall';
 
+import { VOICE_PACK_MANIFEST } from '../data/voicePackManifest';
+
 export interface OfflineVoicesController {
   manifest: VoicePackManifest | null;
   manifestLoaded: boolean;
@@ -29,14 +31,14 @@ export interface OfflineVoicesController {
 
 export function useOfflineVoices(): OfflineVoicesController {
   const isOnline = useOnlineStatus();
-  const [manifest, setManifest] = useState<VoicePackManifest | null>(null);
-  const [manifestLoaded, setManifestLoaded] = useState(false);
+  const [manifest] = useState<VoicePackManifest | null>(VOICE_PACK_MANIFEST);
+  const [manifestLoaded] = useState(true);
   const [downloaded, setDownloaded] = useState<DownloadedVoiceState>({
     femaleDownloaded: false,
     maleDownloaded: false,
     femaleCachedCount: 0,
     maleCachedCount: 0,
-    totalClipCount: 0,
+    totalClipCount: VOICE_PACK_MANIFEST.clipCount,
     cachedBytes: 0,
   });
   const [downloading, setDownloading] = useState<VoiceGender[] | null>(null);
@@ -56,19 +58,17 @@ export function useOfflineVoices(): OfflineVoicesController {
     (async () => {
       const m = await loadVoiceManifest();
       if (!active) return;
-      setManifest(m);
-      setManifestLoaded(true);
       const state = await refreshState(m);
       if (!active) return;
 
-      // Prompt once after a short settle if manifest is ready, user is online, and nothing downloaded yet
+      // Prompt once after a short settle if nothing is downloaded yet
       let dismissed = false;
       try {
         dismissed = localStorage.getItem(OFFLINE_VOICE_PROMPT_DISMISSED_KEY) === '1';
       } catch {
         // Ignore storage restrictions
       }
-      if (m && m.clipCount > 0 && !dismissed && !state.femaleDownloaded && !state.maleDownloaded) {
+      if (m.clipCount > 0 && !dismissed && !state.femaleDownloaded && !state.maleDownloaded) {
         setTimeout(() => {
           if (active) setPromptVisible(true);
         }, 1200);

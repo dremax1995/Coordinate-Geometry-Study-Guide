@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildVoiceClipUrl, formatSizeMb, resolveAppAssetPath } from './offlineVoicePack';
 import { normalizeSpeechForKey } from './speechText';
+import { VOICE_PACK_MANIFEST } from '../data/voicePackManifest';
+import { getAllNarrationEntries } from '../data/narrationCatalog';
 
 test('formatSizeMb formats kilobytes and megabytes clearly', () => {
   assert.equal(formatSizeMb(45 * 1024), '45 KB');
@@ -33,4 +35,20 @@ test('resolveAppAssetPath supports GitHub Pages project subpaths without double-
     buildVoiceClipUrl('female', clean, '/csec-coord-geom/'),
     /^\/csec-coord-geom\/voices\/female\/[0-9a-f]{16}\.mp3$/
   );
+});
+
+test('VOICE_PACK_MANIFEST covers all narration catalog entries with valid contiguous byte offsets', () => {
+  const entries = getAllNarrationEntries();
+  assert.equal(VOICE_PACK_MANIFEST.clipCount, entries.length);
+  for (const gender of ['female', 'male'] as const) {
+    const info = VOICE_PACK_MANIFEST.voices[gender];
+    assert.equal(info.clips.length, entries.length);
+    let expectedOffset = 0;
+    for (const clip of info.clips) {
+      assert.equal(clip.offset, expectedOffset);
+      assert.ok(clip.bytes > 1000);
+      expectedOffset += clip.bytes;
+    }
+    assert.equal(expectedOffset, info.totalBytes);
+  }
 });
