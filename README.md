@@ -8,7 +8,7 @@ This repository includes an automated GitHub Actions workflow (`.github/workflow
 
 ### Steps to Publish
 
-1. Push this repository to GitHub (on the `main` or `master` branch).
+1. Push this repository to GitHub (on the `main` or `master` branch). If you previously added GitHub's starter `.github/workflows/static.yml`, delete it so only `deploy-pages.yml` deploys to GitHub Pages.
 2. In your GitHub repository, open **Settings → Pages**.
 3. Under **Build and deployment → Source**, choose **GitHub Actions**.
 4. Wait for the **Deploy PWA to GitHub Pages** workflow in the **Actions** tab to finish (or trigger it manually via **Run workflow**).
