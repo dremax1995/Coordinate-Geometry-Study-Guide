@@ -2,7 +2,7 @@ import { hashSpeechKey } from './speechText';
 import type { VoiceGender } from './audioEngine';
 import { VOICE_PACK_MANIFEST } from '../data/voicePackManifest';
 
-export const OFFLINE_VOICE_CACHE = 'csec-offline-voices-v1';
+export const OFFLINE_VOICE_CACHE = 'csec-offline-voices-v2';
 export const OFFLINE_VOICE_PROMPT_DISMISSED_KEY = 'csec_offline_voice_prompt_dismissed_v1';
 export const BASE_APP_BYTES = 2_750_000;
 
