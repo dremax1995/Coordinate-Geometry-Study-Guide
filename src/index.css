@@ -1,0 +1,198 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root,
+[data-theme="indigo"] {
+  --accent: #3730a3;
+  --accent-hover: #312e81;
+  --accent-soft: #eef2ff;
+  --accent-border: #c7d2fe;
+  --accent-text: #3730a3;
+  --header-from: #1e1b4b;
+  --header-via: #312e81;
+  --header-to: #0c4a6e;
+  --banner-from: #eef2ff;
+  --banner-via: #ffffff;
+  --banner-to: #f0f9ff;
+}
+
+[data-theme="emerald"] {
+  --accent: #047857;
+  --accent-hover: #065f46;
+  --accent-soft: #ecfdf5;
+  --accent-border: #a7f3d0;
+  --accent-text: #047857;
+  --header-from: #022c22;
+  --header-via: #064e3b;
+  --header-to: #115e59;
+  --banner-from: #ecfdf5;
+  --banner-via: #ffffff;
+  --banner-to: #f0fdfa;
+}
+
+[data-theme="ocean"] {
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+  --accent-text: #1d4ed8;
+  --header-from: #0f172a;
+  --header-via: #1e3a8a;
+  --header-to: #0369a1;
+  --banner-from: #eff6ff;
+  --banner-via: #ffffff;
+  --banner-to: #f0f9ff;
+}
+
+[data-theme="crimson"] {
+  --accent: #be123c;
+  --accent-hover: #9f1239;
+  --accent-soft: #fff1f2;
+  --accent-border: #fecdd3;
+  --accent-text: #be123c;
+  --header-from: #4c0519;
+  --header-via: #881337;
+  --header-to: #92400e;
+  --banner-from: #fff1f2;
+  --banner-via: #ffffff;
+  --banner-to: #fffbeb;
+}
+
+.dark[data-theme="indigo"],
+.dark {
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-soft: rgba(99, 102, 241, 0.16);
+  --accent-border: rgba(129, 140, 248, 0.35);
+  --accent-text: #a5b4fc;
+  --header-from: #0f172a;
+  --header-via: #1e1b4b;
+  --header-to: #0c4a6e;
+  --banner-from: #181a3d;
+  --banner-via: #0f172a;
+  --banner-to: #0d2238;
+}
+
+.dark[data-theme="emerald"] {
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --accent-soft: rgba(16, 185, 129, 0.16);
+  --accent-border: rgba(52, 211, 153, 0.35);
+  --accent-text: #6ee7b7;
+  --header-from: #022c22;
+  --header-via: #064e3b;
+  --header-to: #134e4a;
+  --banner-from: #082b24;
+  --banner-via: #0f172a;
+  --banner-to: #092c2b;
+}
+
+.dark[data-theme="ocean"] {
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-border: rgba(96, 165, 250, 0.35);
+  --accent-text: #93c5fd;
+  --header-from: #020617;
+  --header-via: #1e3a8a;
+  --header-to: #075985;
+  --banner-from: #0f2042;
+  --banner-via: #0f172a;
+  --banner-to: #0a253a;
+}
+
+.dark[data-theme="crimson"] {
+  --accent: #f43f5e;
+  --accent-hover: #e11d48;
+  --accent-soft: rgba(244, 63, 94, 0.16);
+  --accent-border: rgba(251, 113, 133, 0.35);
+  --accent-text: #fda4af;
+  --header-from: #1f0710;
+  --header-via: #4c0519;
+  --header-to: #78350f;
+  --banner-from: #350f20;
+  --banner-via: #0f172a;
+  --banner-to: #2c1a0e;
+}
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .dark body {
+    background-color: #0b1120;
+    color: #f1f5f9;
+  }
+}
+
+.theme-header {
+  background-image: linear-gradient(90deg, var(--header-from), var(--header-via), var(--header-to));
+}
+
+.theme-banner {
+  background-image: linear-gradient(90deg, var(--banner-from), var(--banner-via), var(--banner-to));
+  border-color: var(--accent-border);
+}
+
+.theme-btn-primary {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.theme-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.theme-soft-surface {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.theme-text-accent {
+  color: var(--accent-text);
+}
+
+.font-math {
+  font-family: 'Lora', 'Cambria Math', Georgia, serif;
+}
+
+.font-mono-num {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ensure KaTeX numbers, variables, and fractions never appear tiny next to prose */
+.katex {
+  font-size: 1.18em;
+  line-height: 1.35;
+}
+
+.katex-display {
+  font-size: 1.24em;
+  margin: 0.4rem 0;
+}
+
+.text-xs .katex {
+  font-size: 1.26em;
+}
+
+.text-sm .katex {
+  font-size: 1.2em;
+}
+
+@keyframes rocketFloat {
+  from {
+    transform: translateY(4px) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-10px) rotate(3deg);
+  }
+}
+
+.animate-rocket {
+  animation: rocketFloat 0.85s ease-in-out infinite alternate;
+}

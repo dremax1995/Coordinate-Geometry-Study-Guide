@@ -1,0 +1,406 @@
+import { AnswerSpec } from '../utils/mathEngine';
+
+export interface PastPaperPart {
+  id: string;
+  label: string;
+  prompt: string;
+  marks: number;
+  inputType: 'number' | 'coord' | 'equation';
+  placeholder: string;
+  answer: AnswerSpec;
+  hint: string;
+  solutionLines: string[];
+}
+
+export interface PastPaperQuestion {
+  id: string;
+  year: number;
+  month: 'January' | 'May/June';
+  paper: 'Paper 2';
+  questionNumber: string;
+  stem: string;
+  parts: PastPaperPart[];
+}
+
+export const CSEC_PAST_PAPERS: PastPaperQuestion[] = [
+  {
+    id: 'csec-2013-mayjune',
+    year: 2013,
+    month: 'May/June',
+    paper: 'Paper 2',
+    questionNumber: 'Question 4(b)',
+    stem: 'The coordinates of the points $A$ and $B$ are $A(-1, 4)$ and $B(3, 2)$.',
+    parts: [
+      {
+        id: 'csec-2013-mayjune-i',
+        label: '(i)',
+        prompt: 'Calculate the gradient of the line segment $AB$.',
+        marks: 2,
+        inputType: 'number',
+        placeholder: 'e.g. -1/2',
+        answer: { type: 'number', value: -0.5 },
+        hint: 'Use $m = \\frac{y_2 - y_1}{x_2 - x_1}$ with $A(-1, 4)$ and $B(3, 2)$.',
+        solutionLines: [
+          'm_{AB} = \\frac{2 - 4}{3 - (-1)}',
+          'm_{AB} = \\frac{-2}{4}',
+          'm_{AB} = -\\frac{1}{2}',
+        ],
+      },
+      {
+        id: 'csec-2013-mayjune-ii',
+        label: '(ii)',
+        prompt: 'Determine the coordinates of the midpoint of $AB$.',
+        marks: 2,
+        inputType: 'coord',
+        placeholder: '(x, y)',
+        answer: { type: 'coord', x: 1, y: 3 },
+        hint: 'Average the $x$-coordinates and average the $y$-coordinates.',
+        solutionLines: [
+          'M = \\left(\\frac{-1 + 3}{2},\\; \\frac{4 + 2}{2}\\right)',
+          'M = \\left(\\frac{2}{2},\\; \\frac{6}{2}\\right)',
+          'M = (1, 3)',
+        ],
+      },
+      {
+        id: 'csec-2013-mayjune-iii',
+        label: '(iii)',
+        prompt: 'Find the equation of the perpendicular bisector of $AB$.',
+        marks: 3,
+        inputType: 'equation',
+        placeholder: 'y = mx + c',
+        answer: { type: 'equation', kind: 'y', m: 2, c: 1 },
+        hint: 'Flip and switch $m_{AB} = -\\frac{1}{2}$ to get $m_{\\perp} = 2$, then substitute the midpoint $(1, 3)$.',
+        solutionLines: [
+          'm_{\\perp} = -\\frac{1}{-1/2} = 2',
+          'y = 2x + c',
+          '3 = 2(1) + c',
+          'c = 1',
+          'y = 2x + 1',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'csec-2018-jan',
+    year: 2018,
+    month: 'January',
+    paper: 'Paper 2',
+    questionNumber: 'Question 4',
+    stem: 'A straight line $l$ has equation $3x - 4y = 5$.',
+    parts: [
+      {
+        id: 'csec-2018-jan-a',
+        label: '(a)',
+        prompt: 'Write the equation of line $l$ in the form $y = mx + c$.',
+        marks: 2,
+        inputType: 'equation',
+        placeholder: 'y = mx + c',
+        answer: { type: 'equation', kind: 'y', m: 0.75, c: -1.25 },
+        hint: 'Isolate $-4y$ on one side, then divide every term by $-4$.',
+        solutionLines: [
+          '3x - 4y = 5',
+          '-4y = -3x + 5',
+          'y = \\frac{3}{4}x - \\frac{5}{4}',
+        ],
+      },
+      {
+        id: 'csec-2018-jan-b',
+        label: '(b)',
+        prompt: 'State the gradient of line $l$.',
+        marks: 1,
+        inputType: 'number',
+        placeholder: 'e.g. 3/4',
+        answer: { type: 'number', value: 0.75 },
+        hint: 'Read the coefficient $m$ in $y = \\frac{3}{4}x - \\frac{5}{4}$.',
+        solutionLines: [
+          'm = \\frac{3}{4}',
+        ],
+      },
+      {
+        id: 'csec-2018-jan-c',
+        label: '(c)',
+        prompt: 'The point $P(r, 2)$ lies on the line $l$. Determine the value of $r$.',
+        marks: 2,
+        inputType: 'number',
+        placeholder: 'e.g. 13/4',
+        answer: { type: 'number', value: 3.25 },
+        hint: 'Substitute $x = r$ and $y = 2$ into $3x - 4y = 5$.',
+        solutionLines: [
+          '3(r) - 4(2) = 5',
+          '3r - 8 = 5',
+          '3r = 13',
+          'r = \\frac{13}{4} = 3.25',
+        ],
+      },
+      {
+        id: 'csec-2018-jan-d',
+        label: '(d)',
+        prompt: 'Find the equation of the straight line passing through $(6, 0)$ that is perpendicular to $l$.',
+        marks: 3,
+        inputType: 'equation',
+        placeholder: 'y = mx + c',
+        answer: { type: 'equation', kind: 'y', m: -4 / 3, c: 8 },
+        hint: 'Flip and switch $\\frac{3}{4}$ to $-\\frac{4}{3}$, then substitute $(6, 0)$.',
+        solutionLines: [
+          'm_{\\perp} = -\\frac{4}{3}',
+          '0 = \\left(-\\frac{4}{3}\\right)(6) + c',
+          '0 = -8 + c',
+          'c = 8',
+          'y = -\\frac{4}{3}x + 8',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'csec-2020-jan',
+    year: 2020,
+    month: 'January',
+    paper: 'Paper 2',
+    questionNumber: 'Question 4',
+    stem: 'Line $L_1$ crosses the axes at $(4, 0)$ and $(0, 2)$. Line $L_2$ crosses the axes at $(15, 0)$ and $(0, -3)$.',
+    parts: [
+      {
+        id: 'csec-2020-jan-a',
+        label: '(a)',
+        prompt: 'Calculate the gradient of line $L_1$.',
+        marks: 2,
+        inputType: 'number',
+        placeholder: 'e.g. -1/2',
+        answer: { type: 'number', value: -0.5 },
+        hint: 'Use $(4, 0)$ and $(0, 2)$ in $m = \\frac{y_2 - y_1}{x_2 - x_1}$.',
+        solutionLines: [
+          'm_1 = \\frac{2 - 0}{0 - 4}',
+          'm_1 = \\frac{2}{-4}',
+          'm_1 = -\\frac{1}{2}',
+        ],
+      },
+      {
+        id: 'csec-2020-jan-b',
+        label: '(b)',
+        prompt: 'Write the equation of line $L_1$ in the form $y = mx + c$.',
+        marks: 1,
+        inputType: 'equation',
+        placeholder: 'y = mx + c',
+        answer: { type: 'equation', kind: 'y', m: -0.5, c: 2 },
+        hint: 'You already know $m = -\\frac{1}{2}$ and the $y$-intercept is $(0, 2)$.',
+        solutionLines: [
+          'c = 2',
+          'y = -\\frac{1}{2}x + 2',
+        ],
+      },
+      {
+        id: 'csec-2020-jan-c',
+        label: '(c)',
+        prompt: 'Calculate the gradient of line $L_2$.',
+        marks: 2,
+        inputType: 'number',
+        placeholder: 'e.g. 1/5',
+        answer: { type: 'number', value: 0.2 },
+        hint: 'Use $(15, 0)$ and $(0, -3)$.',
+        solutionLines: [
+          'm_2 = \\frac{-3 - 0}{0 - 15}',
+          'm_2 = \\frac{-3}{-15}',
+          'm_2 = \\frac{1}{5}',
+        ],
+      },
+      {
+        id: 'csec-2020-jan-d',
+        label: '(d)',
+        prompt: 'State the gradient of any line that is perpendicular to $L_1$.',
+        marks: 1,
+        inputType: 'number',
+        placeholder: 'e.g. 2',
+        answer: { type: 'number', value: 2 },
+        hint: 'Flip and switch $m_1 = -\\frac{1}{2}$.',
+        solutionLines: [
+          'm_{\\perp} = -\\frac{1}{-1/2}',
+          'm_{\\perp} = 2',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'csec-2022-mayjune',
+    year: 2022,
+    month: 'May/June',
+    paper: 'Paper 2',
+    questionNumber: 'Question 4',
+    stem: 'A straight line $L$ passes through the points $(0, 1)$ and $(6, 3)$.',
+    parts: [
+      {
+        id: 'csec-2022-mayjune-a',
+        label: '(a)',
+        prompt: 'Calculate the gradient of line $L$.',
+        marks: 2,
+        inputType: 'number',
+        placeholder: 'e.g. 1/3',
+        answer: { type: 'number', value: 1 / 3 },
+        hint: 'Subtract the $y$-values and divide by the difference in $x$-values.',
+        solutionLines: [
+          'm = \\frac{3 - 1}{6 - 0}',
+          'm = \\frac{2}{6}',
+          'm = \\frac{1}{3}',
+        ],
+      },
+      {
+        id: 'csec-2022-mayjune-b',
+        label: '(b)',
+        prompt: 'Determine the equation of line $L$.',
+        marks: 2,
+        inputType: 'equation',
+        placeholder: 'y = mx + c',
+        answer: { type: 'equation', kind: 'y', m: 1 / 3, c: 1 },
+        hint: '$(0, 1)$ is the $y$-intercept, so $c = 1$.',
+        solutionLines: [
+          'm = \\frac{1}{3}',
+          'c = 1',
+          'y = \\frac{1}{3}x + 1',
+        ],
+      },
+      {
+        id: 'csec-2022-mayjune-c',
+        label: '(c)',
+        prompt: 'Find the equation of the line parallel to $L$ that passes through $(3, -2)$.',
+        marks: 2,
+        inputType: 'equation',
+        placeholder: 'y = mx + c',
+        answer: { type: 'equation', kind: 'y', m: 1 / 3, c: -3 },
+        hint: 'Parallel lines keep the same gradient $m = \\frac{1}{3}$. Substitute $(3, -2)$.',
+        solutionLines: [
+          'm = \\frac{1}{3}',
+          '-2 = \\frac{1}{3}(3) + c',
+          '-2 = 1 + c',
+          'c = -3',
+          'y = \\frac{1}{3}x - 3',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'csec-2023-jan',
+    year: 2023,
+    month: 'January',
+    paper: 'Paper 2',
+    questionNumber: 'Question 4',
+    stem: 'The equation of a straight line $L$ is $x + 2y - 6 = 0$.',
+    parts: [
+      {
+        id: 'csec-2023-jan-a',
+        label: '(a)',
+        prompt: 'Find the coordinates of the point where $L$ crosses the $x$-axis.',
+        marks: 2,
+        inputType: 'coord',
+        placeholder: '(x, y)',
+        answer: { type: 'coord', x: 6, y: 0 },
+        hint: 'On the $x$-axis, $y = 0$.',
+        solutionLines: [
+          '\\text{Set } y = 0:',
+          'x + 2(0) - 6 = 0',
+          'x = 6',
+          '\\text{Point} = (6, 0)',
+        ],
+      },
+      {
+        id: 'csec-2023-jan-b',
+        label: '(b)',
+        prompt: 'The point $(9, k)$ lies on line $L$. Calculate the value of $k$.',
+        marks: 2,
+        inputType: 'number',
+        placeholder: 'e.g. -1.5',
+        answer: { type: 'number', value: -1.5 },
+        hint: 'Substitute $x = 9$ and $y = k$ into $x + 2y - 6 = 0$.',
+        solutionLines: [
+          '9 + 2k - 6 = 0',
+          '3 + 2k = 0',
+          '2k = -3',
+          'k = -\\frac{3}{2} = -1.5',
+        ],
+      },
+      {
+        id: 'csec-2023-jan-c',
+        label: '(c)',
+        prompt: 'Another line $M$ passes through $(0, -2)$ and $(2, 2)$. Find the equation of line $M$.',
+        marks: 2,
+        inputType: 'equation',
+        placeholder: 'y = mx + c',
+        answer: { type: 'equation', kind: 'y', m: 2, c: -2 },
+        hint: 'Find $m_M$ first; notice $(0, -2)$ gives $c = -2$.',
+        solutionLines: [
+          'm_M = \\frac{2 - (-2)}{2 - 0} = \\frac{4}{2} = 2',
+          'c = -2',
+          'y = 2x - 2',
+        ],
+      },
+      {
+        id: 'csec-2023-jan-d',
+        label: '(d)',
+        prompt: 'Compute the product $m_L \\times m_M$ to show whether $L$ and $M$ are perpendicular.',
+        marks: 2,
+        inputType: 'number',
+        placeholder: 'Product',
+        answer: { type: 'number', value: -1 },
+        hint: 'Rearrange $x + 2y - 6 = 0$ to find $m_L = -\\frac{1}{2}$, then multiply by $m_M = 2$.',
+        solutionLines: [
+          '2y = -x + 6 \\implies y = -\\frac{1}{2}x + 3',
+          'm_L = -\\frac{1}{2},\\quad m_M = 2',
+          'm_L \\times m_M = \\left(-\\frac{1}{2}\\right)(2) = -1',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'csec-2023-mayjune',
+    year: 2023,
+    month: 'May/June',
+    paper: 'Paper 2',
+    questionNumber: 'Question 4',
+    stem: 'A straight line passes through the points $(-3, -1)$ and $(0, 8)$.',
+    parts: [
+      {
+        id: 'csec-2023-mayjune-a',
+        label: '(a)',
+        prompt: 'Calculate the gradient of the straight line.',
+        marks: 2,
+        inputType: 'number',
+        placeholder: 'e.g. 3',
+        answer: { type: 'number', value: 3 },
+        hint: 'Use $m = \\frac{8 - (-1)}{0 - (-3)}$.',
+        solutionLines: [
+          'm = \\frac{8 - (-1)}{0 - (-3)}',
+          'm = \\frac{9}{3}',
+          'm = 3',
+        ],
+      },
+      {
+        id: 'csec-2023-mayjune-b',
+        label: '(b)',
+        prompt: 'Determine the equation of the line in the form $y = mx + c$.',
+        marks: 2,
+        inputType: 'equation',
+        placeholder: 'y = mx + c',
+        answer: { type: 'equation', kind: 'y', m: 3, c: 8 },
+        hint: '$(0, 8)$ gives the $y$-intercept directly: $c = 8$.',
+        solutionLines: [
+          'm = 3',
+          'c = 8',
+          'y = 3x + 8',
+        ],
+      },
+      {
+        id: 'csec-2023-mayjune-c',
+        label: '(c)',
+        prompt: 'Find the midpoint of the segment joining $(-3, -1)$ and $(0, 8)$.',
+        marks: 2,
+        inputType: 'coord',
+        placeholder: '(x, y)',
+        answer: { type: 'coord', x: -1.5, y: 3.5 },
+        hint: 'Average $-3$ and $0$ for $x$; average $-1$ and $8$ for $y$.',
+        solutionLines: [
+          'M = \\left(\\frac{-3 + 0}{2},\\; \\frac{-1 + 8}{2}\\right)',
+          'M = \\left(\\frac{-3}{2},\\; \\frac{7}{2}\\right)',
+          'M = (-1.5,\\; 3.5)',
+        ],
+      },
+    ],
+  },
+];

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e1b4b" />
+      <stop offset="55%" stop-color="#312e81" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="116" y1="376" x2="396" y2="136" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)" />
+  <!-- Subtle Grid -->
+  <g stroke="#ffffff" stroke-opacity="0.14" stroke-width="4">
+    <line x1="128" y1="76" x2="128" y2="436" />
+    <line x1="192" y1="76" x2="192" y2="436" />
+    <line x1="320" y1="76" x2="320" y2="436" />
+    <line x1="384" y1="76" x2="384" y2="436" />
+    <line x1="76" y1="128" x2="436" y2="128" />
+    <line x1="76" y1="192" x2="436" y2="192" />
+    <line x1="76" y1="320" x2="436" y2="320" />
+    <line x1="76" y1="384" x2="436" y2="384" />
+  </g>
+  <!-- Axes -->
+  <g stroke="#ffffff" stroke-opacity="0.72" stroke-width="8" stroke-linecap="round">
+    <line x1="256" y1="72" x2="256" y2="440" />
+    <line x1="72" y1="256" x2="440" y2="256" />
+  </g>
+  <!-- Right Triangle (Rise/Run) -->
+  <polyline
+    points="140,360 372,360 372,152"
+    stroke="#fbbf24"
+    stroke-width="10"
+    stroke-dasharray="16 14"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    fill="none"
+  />
+  <!-- Linear Graph Segment -->
+  <line
+    x1="108"
+    y1="388"
+    x2="404"
+    y2="124"
+    stroke="url(#lineGrad)"
+    stroke-width="20"
+    stroke-linecap="round"
+  />
+  <!-- Plotted Points -->
+  <circle cx="140" cy="360" r="24" fill="#ffffff" stroke="#10b981" stroke-width="10" />
+  <circle cx="372" cy="152" r="24" fill="#ffffff" stroke="#0284c7" stroke-width="10" />
+</svg>

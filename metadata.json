@@ -1,0 +1,6 @@
+{
+  "name": "Grade 11 Coordinate Geometry Studio (CSEC)",
+  "description": "Interactive educational learning studio for Grade 11 CSEC Mathematics: Coordinate Geometry with visual simulations, guided step-by-step examples, voice narration, and 50+ practice challenges.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
