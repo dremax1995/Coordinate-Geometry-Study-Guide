@@ -1,5 +1,9 @@
 import { clampSpeechText, cleanMathSpeech } from './speechText';
-import { getCachedVoiceBlobUrl } from './offlineVoicePack';
+import {
+  fetchStaticVoiceBlobUrl,
+  getCachedVoiceBlobUrl,
+  resolveAppAssetPath,
+} from './offlineVoicePack';
 
 export type VoiceGender = 'female' | 'male';
 
@@ -264,8 +268,29 @@ class StudioAudioEngine {
     this.abortController = controller;
     this.setStatus({ loading: true, speaking: false, error: null });
 
+    const cacheAndPlay = (url: string) => {
+      if (this.audioCache.size >= 40) {
+        const oldestKey = this.audioCache.keys().next().value;
+        if (oldestKey) {
+          const oldUrl = this.audioCache.get(oldestKey);
+          if (oldUrl) URL.revokeObjectURL(oldUrl);
+          this.audioCache.delete(oldestKey);
+        }
+      }
+      this.audioCache.set(cacheKey, url);
+      this.playUrl(url, seq);
+    };
+
     try {
-      const response = await fetch('/api/tts', {
+      // Try pre-recorded static voice pack first so static hosts (GitHub Pages) play natural voices online
+      const staticUrl = await fetchStaticVoiceBlobUrl(gender, clean, controller.signal);
+      if (seq !== this.speechSeq) return;
+      if (staticUrl) {
+        cacheAndPlay(staticUrl);
+        return;
+      }
+
+      const response = await fetch(resolveAppAssetPath('/api/tts'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: clean, gender }),
@@ -274,6 +299,13 @@ class StudioAudioEngine {
 
       if (seq !== this.speechSeq) return;
 
+      const contentType = (response.headers.get('content-type') || '').toLowerCase();
+      if (!contentType.includes('application/json')) {
+        // Static host (e.g. GitHub Pages) has no /api/tts backend; fall back cleanly
+        this.speakOfflineBrowser(clean, seq);
+        return;
+      }
+
       const payload = (await response.json().catch(() => ({}))) as {
         audioBase64?: string;
         mimeType?: string;
@@ -281,6 +313,11 @@ class StudioAudioEngine {
       };
 
       if (!response.ok || !payload.audioBase64) {
+        // Fall back to built-in device voice on static 404/405/503 responses
+        if (response.status === 404 || response.status === 405 || response.status === 503) {
+          this.speakOfflineBrowser(clean, seq);
+          return;
+        }
         this.setStatus({
           loading: false,
           speaking: false,
@@ -290,24 +327,11 @@ class StudioAudioEngine {
       }
 
       const blobUrl = this.base64ToBlobUrl(payload.audioBase64, payload.mimeType || 'audio/wav');
-      if (this.audioCache.size >= 40) {
-        const oldestKey = this.audioCache.keys().next().value;
-        if (oldestKey) {
-          const oldUrl = this.audioCache.get(oldestKey);
-          if (oldUrl) URL.revokeObjectURL(oldUrl);
-          this.audioCache.delete(oldestKey);
-        }
-      }
-      this.audioCache.set(cacheKey, blobUrl);
-      this.playUrl(blobUrl, seq);
+      cacheAndPlay(blobUrl);
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
       if (seq !== this.speechSeq) return;
-      this.setStatus({
-        loading: false,
-        speaking: false,
-        error: 'Unable to reach the voice narration service.',
-      });
+      this.speakOfflineBrowser(clean, seq);
     } finally {
       if (this.abortController === controller) {
         this.abortController = null;

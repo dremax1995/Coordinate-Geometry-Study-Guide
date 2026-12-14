@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildVoiceClipUrl, formatSizeMb } from './offlineVoicePack';
+import { buildVoiceClipUrl, formatSizeMb, resolveAppAssetPath } from './offlineVoicePack';
 import { normalizeSpeechForKey } from './speechText';
 
 test('formatSizeMb formats kilobytes and megabytes clearly', () => {
@@ -16,4 +16,21 @@ test('buildVoiceClipUrl generates deterministic mp3 paths per gender and text', 
   assert.match(femaleUrl, /^\/voices\/female\/[0-9a-f]{16}\.mp3$/);
   assert.match(maleUrl, /^\/voices\/male\/[0-9a-f]{16}\.mp3$/);
   assert.equal(femaleUrl.replace('/female/', '/male/'), maleUrl);
+});
+
+test('resolveAppAssetPath supports GitHub Pages project subpaths without double-prefixing', () => {
+  assert.equal(resolveAppAssetPath('/voices/manifest.json', '/'), '/voices/manifest.json');
+  assert.equal(
+    resolveAppAssetPath('/voices/manifest.json', '/csec-coord-geom'),
+    '/csec-coord-geom/voices/manifest.json'
+  );
+  assert.equal(
+    resolveAppAssetPath('/csec-coord-geom/voices/female/abc.mp3', '/csec-coord-geom/'),
+    '/csec-coord-geom/voices/female/abc.mp3'
+  );
+  const clean = normalizeSpeechForKey('Find $y = mx + c$');
+  assert.match(
+    buildVoiceClipUrl('female', clean, '/csec-coord-geom/'),
+    /^\/csec-coord-geom\/voices\/female\/[0-9a-f]{16}\.mp3$/
+  );
 });
